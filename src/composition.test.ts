@@ -88,6 +88,33 @@ it('振っている間に押しても、引き直さない。結果が出たら�
   expect($('.slip-message').textContent).not.toBe(first);
 });
 
+it('投げ銭の案内は、結果が出ている間だけ見せる', () => {
+  startShakemikuji([], () => 0);
+  expect($('#support').hidden).toBe(true);
+  draw();
+  expect($('#support').hidden).toBe(true);
+  vi.advanceTimersByTime(SHAKE_MS);
+  expect($('#support').hidden).toBe(false);
+
+  draw();
+  expect($('#support').hidden).toBe(true);
+});
+
+it('投げ銭のリンクは、結果の下とフッターで同じ、作者の OFUSE のページを開く', () => {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href*="ofuse.me"]')];
+  expect(links.map((link) => link.closest('#support, footer')?.tagName)).toEqual([
+    'SECTION',
+    'FOOTER',
+  ]);
+  expect(new Set(links.map(({ href }) => href)).size).toBe(1);
+  // トップページ（URL を入れ忘れた状態）のまま公開しない
+  expect(links[0]?.href).toMatch(/^https:\/\/ofuse\.me\/.+/);
+  for (const link of links) {
+    expect(link.target).toBe('_blank');
+    expect(link.relList.contains('noopener')).toBe(true);
+  }
+});
+
 it('箱を押しても引ける', () => {
   startShakemikuji([]);
   $('.box').click();
