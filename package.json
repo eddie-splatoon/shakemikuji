@@ -1,0 +1,32 @@
+{
+  "name": "shakemikuji",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "サーモンランのバイト運を占う、非公式のおみくじ",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "shifts": "node scripts/fetch-shifts.ts",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@fontsource/dela-gothic-one": "^6.0.1",
+    "@fontsource/zen-maru-gothic": "^6.0.1",
+    "@types/node": "^26.6.12",
+    "budoux": "^0.11.0",
+    "jsdom": "^31.3.0",
+    "simple-icons": "^16.42.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,499 @@
+:root {
+  /* 色は themes.ts の値を app.ts が入れる（ここは読み込み中の値） */
+  --bg: #ff8f6b;
+  --scale: #f97f58;
+  --fg: #1b2145;
+  --card: #fff6e3;
+  --label: #c73a1d;
+  --text: #1b2145;
+  /* みくじ箱を振る時間（fortune.ts の SHAKE_MS） */
+  --shake: 2600ms;
+  --display: "Dela Gothic One", sans-serif;
+}
+
+*,
+*::before {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-weight: 700;
+  line-height: 1.5;
+  transition: background-color 0.4s;
+}
+
+/* シャケのうろこ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--scale);
+  mask: url("./scales.svg") 50% 0 / 64px;
+  transition: background-color 0.4s;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a,
+button {
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+
+main {
+  position: relative;
+  flex: 1;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: 16px 20px 32px;
+  text-align: center;
+}
+
+h1 {
+  margin: 36px 0 8px;
+  font: 400 clamp(42px, 13vw, 60px) / 1.1 var(--display);
+}
+
+.sound {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+}
+
+.sound svg {
+  width: 22px;
+}
+
+.sound[aria-pressed="true"] .sound-off,
+.sound[aria-pressed="false"] .sound-on {
+  display: none;
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.name input {
+  width: 12em;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 3px solid var(--fg);
+  border-radius: 0;
+  background: none;
+  text-align: center;
+}
+
+.name input::placeholder {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 100%;
+  place-items: center;
+  height: 372px;
+  margin: 8px 0 12px;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+}
+
+.result {
+  width: 100%;
+}
+
+/* 箱と、後ろの大きな金イクラ */
+.box {
+  display: grid;
+  place-items: center;
+  width: min(310px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 15% 9% at 27% 21%, #fff9dc 96%, transparent),
+    radial-gradient(circle at 60% 64%, #ffb41f 34%, transparent 35%), #ffcf3d;
+  transition:
+    opacity 0.2s,
+    scale 0.2s;
+}
+
+.stage[data-state="idle"] .box {
+  cursor: pointer;
+}
+
+.box svg {
+  display: block;
+  width: 178px;
+  /* 棒は絵の枠より上に出る */
+  overflow: visible;
+}
+
+.box text {
+  font-family: var(--display);
+}
+
+.box-shake {
+  transform-origin: 50% 80%;
+}
+
+.stage[data-state="shaking"] .box-shake {
+  animation: shake var(--shake) ease-in-out;
+}
+
+.stage[data-state="shaking"] .stick {
+  animation: stick var(--shake) ease-out both;
+}
+
+.stage[data-state="revealed"] .box {
+  opacity: 0;
+  scale: 0.7;
+}
+
+/* 1 往復 0.4 秒で振り（sound.ts のリズムと同じ）、最後の 0.4 秒は止めて棒を出す */
+@keyframes shake {
+  0%,
+  7.7%,
+  84.6%,
+  100% {
+    transform: none;
+  }
+  11.5%,
+  26.9%,
+  42.3%,
+  57.7%,
+  73.1% {
+    transform: translateY(-14px) rotate(-17deg);
+  }
+  19.2%,
+  34.6%,
+  50%,
+  65.4%,
+  80.8% {
+    transform: rotate(17deg);
+  }
+}
+
+@keyframes stick {
+  0%,
+  84.6% {
+    transform: none;
+  }
+  90.4%,
+  100% {
+    transform: translateY(-46px);
+  }
+}
+
+/* 紙のおみくじ */
+.slip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(288px, 100%);
+  min-height: 356px;
+  margin: 0 auto;
+  padding: 30px 26px 26px;
+  background: var(--card);
+  color: var(--text);
+  animation: unroll 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.slip::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 5px double var(--label);
+  pointer-events: none;
+}
+
+.slip-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+
+.slip-label {
+  margin: 6px 0 12px;
+  color: var(--label);
+  font: 400 96px / 1.15 var(--display);
+  animation: stamp 0.45s 0.25s ease-out both;
+}
+
+/* 1 文字の「吉」「凶」は大きく出す */
+.slip-label[data-single] {
+  font-size: 112px;
+  line-height: 0.99;
+}
+
+.slip-message {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  font-size: 19px;
+  line-height: 1.6;
+  /* 文節の切れ目（app.ts が入れる wbr）だけで折り返す */
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  animation: appear 0.35s 0.55s both;
+}
+
+.slip[data-fortune="daikyo"] {
+  animation:
+    unroll 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both,
+    tremble 0.6s 0.3s;
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-12deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  75% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tremble {
+  20% {
+    transform: translateX(-12px);
+  }
+  40% {
+    transform: translateX(10px);
+  }
+  60% {
+    transform: translateX(-7px);
+  }
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+/* 大吉で降る金イクラ */
+.ikura {
+  position: fixed;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  aspect-ratio: 1;
+  border: 2px solid #e09a12;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fffbe6 16%, #ffd84d 18%);
+  pointer-events: none;
+  animation: fall var(--duration) var(--delay) cubic-bezier(0.4, 0, 0.9, 0.7) both;
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(-15vh);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+
+.submit {
+  width: 100%;
+  max-width: 320px;
+  min-height: 60px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 20px;
+  transition: transform 0.1s;
+}
+
+.submit:active {
+  transform: scale(0.97);
+}
+
+.submit[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.share {
+  margin-top: 24px;
+}
+
+.share h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.share ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.share a,
+.share button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 64px;
+  padding: 0;
+  border: 2px solid var(--fg);
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.share svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+@media (hover: hover) {
+  .share a:hover,
+  .share button:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .stage[data-state="idle"] .box:hover .box-shake {
+    transform: rotate(-5deg);
+  }
+}
+
+footer {
+  padding: 0 20px 24px;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* 句読点のところで折り返す */
+footer span {
+  display: inline-block;
+}
+
+footer p {
+  margin-bottom: 8px;
+}
+
+dialog {
+  width: min(92vw, 380px);
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff6e3;
+  color: #1b2145;
+}
+
+dialog::backdrop {
+  background: rgb(18 16 32 / 0.65);
+}
+
+dialog p {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+dialog img {
+  display: block;
+  width: 100%;
+  max-height: 60dvh;
+  object-fit: contain;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dialog-actions > * {
+  flex: 1;
+  padding: 11px 0;
+  border: 2px solid #1b2145;
+  border-radius: 12px;
+  background: none;
+  color: #1b2145;
+  font-size: 15px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.dialog-actions > a {
+  background: #1b2145;
+  color: #fff6e3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* biome-ignore-start lint/complexity/noImportantStyles: どの動きも必ず止める */
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: どの動きも必ず止める */
+}

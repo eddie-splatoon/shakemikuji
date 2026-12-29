@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>シャケみくじ | サーモンランのおみくじ</title>
+    <meta name="description" content="サーモンランのバイト運を占う、非公式のおみくじです。何度でも引けます。" />
+    <meta name="theme-color" content="#FF8F6B" />
+    <link rel="canonical" href="https://eddie-splatoon.github.io/shakemikuji/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="シャケみくじ" />
+    <meta property="og:title" content="シャケみくじ" />
+    <meta property="og:description" content="サーモンランのバイト運を占う、非公式のおみくじです。何度でも引けます。" />
+    <meta property="og:url" content="https://eddie-splatoon.github.io/shakemikuji/" />
+    <meta property="og:image" content="https://eddie-splatoon.github.io/shakemikuji/ogp.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="シャケみくじ。サーモンランのバイト運を占うおみくじ" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <main>
+      <button id="sound" class="sound" type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor" />
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path class="sound-on" d="M15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13" />
+            <path class="sound-off" d="m16 9 5 6m0-6-5 6" />
+          </g>
+        </svg>
+        効果音
+      </button>
+
+      <h1>シャケみくじ</h1>
+
+      <form id="draw">
+        <p class="name">
+          <input
+            id="name"
+            type="text"
+            maxlength="20"
+            autocomplete="off"
+            enterkeyhint="go"
+            placeholder="名前（なくてもOK）"
+            aria-label="名前（なくてもOK）"
+          />
+          <span aria-hidden="true">さんの運勢</span>
+        </p>
+
+        <div id="stage" class="stage" data-state="idle">
+          <div class="box" aria-hidden="true">
+            <div class="box-shake">
+              <svg viewBox="0 0 120 150" aria-hidden="true">
+                <polygon points="14,26 38,12 82,12 106,26 106,132 82,146 38,146 14,132" fill="#C73A1D" />
+                <polygon points="14,26 38,38 38,146 14,132" fill="#A52C14" />
+                <polygon points="106,26 82,38 82,146 106,132" fill="#8E2410" />
+                <polygon points="14,26 38,12 82,12 106,26 82,38 38,38" fill="#F2703F" />
+                <ellipse cx="60" cy="25" rx="12" ry="5" fill="#4A1408" />
+                <!-- 棒は、穴の手前のふちより下を切り抜いて、穴から出てくるように見せる -->
+                <clipPath id="hole"><path d="M48 25a12 5 0 0 0 24 0V-60H48z" /></clipPath>
+                <g clip-path="url(#hole)">
+                  <rect class="stick" x="55" y="31" width="10" height="62" rx="2.5" fill="#F3D9A4" stroke="#A8783A" stroke-width="2" />
+                </g>
+                <rect x="42" y="48" width="36" height="88" rx="4" fill="#FFF6E3" />
+                <g transform="translate(60 72)">
+                  <path d="M-13 0 C-8 -10 6 -10 11 0 C6 10 -8 10 -13 0 Z" fill="#FF7A1A" />
+                  <path d="M9 0 L16 -7 L16 7 Z" fill="#FF7A1A" />
+                  <circle cx="-6" cy="-2" r="1.8" fill="#121A34" />
+                  <path d="M0 -6 C3 -2 3 2 0 6" fill="none" stroke="#FFF6E3" stroke-width="1.6" />
+                </g>
+                <circle cx="60" cy="90" r="5" fill="#FFC928" />
+                <circle cx="58.4" cy="88.4" r="1.5" fill="#FFF3B0" />
+                <text x="60" y="110" font-size="10" fill="#C73A1D" text-anchor="middle">みくじ</text>
+                <rect x="50" y="118" width="20" height="3" rx="1.5" fill="#C73A1D" />
+                <rect x="50" y="125" width="20" height="3" rx="1.5" fill="#C73A1D" />
+              </svg>
+            </div>
+          </div>
+          <div id="result" class="result" role="status"></div>
+        </div>
+
+        <button id="submit" class="submit" type="submit">みくじを引く</button>
+      </form>
+
+      <section id="share" class="share" aria-labelledby="share-title" hidden>
+        <h2 id="share-title">結果をシェア</h2>
+        <ul>
+          <li><a data-share="x" href="https://x.com/intent/tweet" target="_blank" rel="noopener">X</a></li>
+          <li><a data-share="bluesky" href="https://bsky.app/intent/compose" target="_blank" rel="noopener">Bluesky</a></li>
+          <li><a data-share="line" href="https://social-plugins.line.me/lineit/share" target="_blank" rel="noopener">LINE</a></li>
+          <li><button data-share="tiktok" type="button">TikTok</button></li>
+          <li><button data-share="image" type="button">画像</button></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <span>個人が作った非公式のファンサイトです。</span><span>任天堂とは関係ありません。</span><br />
+        <span>入力した名前は画面に出すだけで、</span><span>送信も保存もしません。</span>
+      </p>
+      <p>
+        シフトの情報: <a href="https://spla3.yuu26.com/">Spla3 API</a><br />
+        <a href="https://github.com/eddie-splatoon/shakemikuji">GitHub</a>
+      </p>
+    </footer>
+
+    <dialog id="image-dialog" aria-labelledby="image-hint">
+      <p id="image-hint"></p>
+      <img id="image-preview" alt="" />
+      <div class="dialog-actions">
+        <a id="image-download" href="./ogp.png" download="shakemikuji.png">ダウンロード</a>
+        <button id="image-close" type="button">閉じる</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
