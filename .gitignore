@@ -1,0 +1,9 @@
+/node_modules
+/dist
+/coverage
+# 公開のたびに取り直すサーモンランのシフト（pnpm shifts）
+/shifts.json
+.DS_Store
+.idea
+.env*
+*.log
