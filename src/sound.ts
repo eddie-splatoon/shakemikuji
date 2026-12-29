@@ -1,5 +1,5 @@
 // 効果音。音声ファイルは使わず、Web Audio API で合成する（配信版と同じ音）
-import { type FortuneId, SHAKE_MS } from './fortune/fortune.ts';
+import { type FortuneId, SHAKE_MS } from './domain/fortune.ts';
 
 interface Note {
   /** 音の高さ（Hz） */

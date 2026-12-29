@@ -1,5 +1,5 @@
 import { FORTUNE_MESSAGES } from './messages.ts';
-import { BOSS_NAMES, COMMON_WEAPON_NAMES } from './names.ts';
+import { BOSS_NAMES } from './names.ts';
 
 export type FortuneId = keyof typeof FORTUNE_MESSAGES;
 
@@ -33,13 +33,14 @@ export const SHAKE_MS = 2600;
 /** 文章の長さ（{boss} / {weapon} を置き換えた後） */
 export const MESSAGE_MAX_LENGTH = 50;
 
-type Random = () => number;
+/** 0 以上 1 未満の乱数を返す */
+export type Random = () => number;
 
 const pickOne = <T>(items: readonly T[], random: Random): T =>
   items[Math.min(items.length - 1, Math.floor(random() * items.length))] as T;
 
-/** 確率に従って運勢を選ぶ。random は 0 以上 1 未満 */
-export function pickFortune(random: Random = Math.random): FortuneDefinition {
+/** 確率に従って運勢を選ぶ */
+export function pickFortune(random: Random): FortuneDefinition {
   let rest = random() * FORTUNES.reduce((sum, fortune) => sum + fortune.weight, 0);
   for (const fortune of FORTUNES) {
     rest -= fortune.weight;
@@ -51,8 +52,8 @@ export function pickFortune(random: Random = Math.random): FortuneDefinition {
 /** 文章の {boss} / {weapon} を名前に置き換える。{boss} には、同じ文にもう出ているオオモノを選ばない */
 export const fillMessage = (
   template: string,
-  weaponNames: readonly string[] = COMMON_WEAPON_NAMES,
-  random: Random = Math.random,
+  weaponNames: readonly string[],
+  random: Random,
 ): string =>
   template
     .replace('{boss}', () =>
@@ -64,7 +65,7 @@ export const fillMessage = (
     .replace('{weapon}', () => pickOne(weaponNames, random));
 
 /** おみくじを引く関数を作る。同じ運勢の文章は、使い切るまでくり返さない */
-export function createDrawer(random: Random = Math.random) {
+export function createDrawer(random: Random) {
   const unused = new Map<FortuneId, string[]>();
   return (weaponNames: readonly string[]): Fortune => {
     const { id, label } = pickFortune(random);

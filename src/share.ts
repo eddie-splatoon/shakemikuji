@@ -1,4 +1,4 @@
-import type { Fortune } from './fortune/fortune.ts';
+import type { Fortune } from './domain/fortune.ts';
 
 export const SITE_URL = 'https://eddie-splatoon.github.io/shakemikuji/';
 

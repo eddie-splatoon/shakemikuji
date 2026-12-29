@@ -1,4 +1,4 @@
-import type { Fortune } from './fortune/fortune.ts';
+import type { Fortune } from './domain/fortune.ts';
 import { splitPhrases } from './phrases.ts';
 import { THEMES } from './themes.ts';
 

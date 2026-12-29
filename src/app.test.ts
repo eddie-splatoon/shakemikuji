@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { startApp } from './app.ts';
-import { SHAKE_MS } from './fortune/fortune.ts';
+import { SHAKE_MS } from './domain/fortune.ts';
 
 vi.mock('./result-image.ts', () => ({
   renderResultImage: vi.fn(async () => new Blob(['png'], { type: 'image/png' })),

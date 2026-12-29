@@ -1,6 +1,6 @@
 import { siBluesky, siLine, siTiktok, siX } from 'simple-icons';
-import { createDrawer, type Fortune, SHAKE_MS } from './fortune/fortune.ts';
-import { luckyWeapons, type Shift } from './fortune/shifts.ts';
+import { createDrawer, type Fortune, SHAKE_MS } from './domain/fortune.ts';
+import { luckyWeapons, type Shift } from './domain/shift.ts';
 import { splitPhrases } from './phrases.ts';
 import { renderResultImage } from './result-image.ts';
 import { shareUrls } from './share.ts';

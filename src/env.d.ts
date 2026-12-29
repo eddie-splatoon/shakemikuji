@@ -1,2 +1,2 @@
 /** サーモンランのシフト（vite.config.ts で埋め込む） */
-declare const __SHIFTS__: import('./fortune/shifts.ts').Shift[];
+declare const __SHIFTS__: import('./domain/shift.ts').Shift[];

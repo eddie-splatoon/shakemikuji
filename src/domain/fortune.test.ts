@@ -51,7 +51,7 @@ describe('文章', () => {
   });
 
   it('ラッキーブキは、渡した編成から選ぶ', () => {
-    expect(fillMessage('{weapon}です', ['.96ガロン'])).toBe('.96ガロンです');
+    expect(fillMessage('{weapon}です', ['.96ガロン'], Math.random)).toBe('.96ガロンです');
   });
 });
 

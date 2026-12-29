@@ -2,7 +2,7 @@
 // 公開のとき（1 日 1 回）に GitHub Actions で実行し、ページに埋め込む。閲覧者のブラウザからは API に接続しない。
 // API の注意事項に従い、連絡先入りの User-Agent を付け、短時間に何度も実行しない
 import { writeFile } from 'node:fs/promises';
-import { parseShifts } from '../src/fortune/shifts.ts';
+import { parseShifts } from '../src/infrastructure/spla3-shifts.ts';
 
 const API = 'https://spla3.yuu26.com/api';
 const USER_AGENT = 'shakemikuji (+https://github.com/eddie-splatoon/shakemikuji)';
