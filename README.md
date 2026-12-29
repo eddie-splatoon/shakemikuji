@@ -46,3 +46,16 @@ pnpm build
 `main` への push で GitHub Pages に公開します（`.github/workflows/pages.yml`）。
 
 リポジトリに 60 日間動きが無いと、GitHub が毎日の実行を止めます。止まってもページは動きますが、ラッキーブキが全ブキから選ばれるようになります。Actions の画面で pages のワークフローを有効にし直すと戻ります。
+
+## 依存パッケージの更新
+
+Dependabot が PR を作ります（`.github/dependabot.yml`）。
+
+| 対象           | PR が出るとき            | マージ                                         |
+| -------------- | ------------------------ | ---------------------------------------------- |
+| npm パッケージ | 脆弱性が見つかったとき   | patch / minor は CI が通れば自動、major は手動 |
+| GitHub Actions | 月 1 回（まとめて 1 本） | 手動                                           |
+
+- 自動でマージした分は、`main` への push では公開されず、次の毎日の実行で公開されます。急ぐときは、Actions の画面で pages のワークフローを手動で実行してください
+- GitHub Actions の更新は、公開に使うものが CI では動かないので、マージした後に pages のワークフローが成功したかを確かめてください
+- budoux が依存する linkedom は、このサイトでは使わず、脆弱性のあるパッケージを含むので、入れないようにしています（`pnpm-workspace.yaml` の `overrides`）
