@@ -9,10 +9,22 @@
 ## 仕組み
 
 - サーバーの無い静的サイトです（Vite + TypeScript）。抽選はブラウザの中だけで行い、入力した名前は送信も保存もしません
-- 運勢は 7 種類、文章は 20 本ずつ（`src/fortune/messages.ts`）。同じ運勢の文章は、使い切るまでくり返しません
+- 運勢は 7 種類、文章は 20 本ずつ（`src/domain/messages.ts`）。同じ運勢の文章は、使い切るまでくり返しません
 - ラッキーブキは、いまのサーモンランのシフトの編成から選びます。シフトは公開のとき（毎日 1 回と、`main` への push）に [Spla3 API](https://spla3.yuu26.com/) から取得してページに埋め込みます。わからないとき・すべてランダムの編成のときは、クマサン印を除いた全ブキから選びます
-- 効果音は Web Audio API で合成しています（`src/sound.ts`）
+- 効果音は Web Audio API で合成しています（`src/infrastructure/web-audio-player.ts`）
 - X・Bluesky・LINE は、文とリンクを入れた投稿画面を開きます。TikTok には同じ仕組みが無いので、結果の画像を共有メニュー（スマホ）に渡すか、保存して投稿します
+
+## コードの構成
+
+オニオンアーキテクチャで、依存は内側（domain）にだけ向けます。違反は `pnpm lint` で見つかります（`biome.json` の `overrides`）。
+
+| 場所                 | 役割                                                                           | 依存してよい層      |
+| -------------------- | ------------------------------------------------------------------------------ | ------------------- |
+| `src/domain`         | 運勢・文章・ブキ・シフトのルール                                               | なし                |
+| `src/application`    | おみくじを引く・効果音のオンとオフ。外側に任せることの interface（`ports.ts`） | domain              |
+| `src/infrastructure` | 効果音・設定の保存・共有メニューの実装、Spla3 API の応答の変換                 | domain, application |
+| `src/presentation`   | 画面と結果の画像                                                               | domain, application |
+| `src/composition.ts` | 各層をつなぐ                                                                   | すべて              |
 
 ## 開発
 
