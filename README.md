@@ -56,6 +56,8 @@ Dependabot が PR を作ります（`.github/dependabot.yml`）。
 | npm パッケージ | 脆弱性が見つかったとき   | patch / minor は CI が通れば自動、major は手動 |
 | GitHub Actions | 月 1 回（まとめて 1 本） | 手動                                           |
 
+- GitHub の設定では、Dependabot の alerts と security updates、リポジトリの auto-merge を有効にし、`main` の ruleset で `ci` を必須にしておきます。`ci` を必須から外すと、CI を待たずに自動でマージされます
+- 開発用の依存（`devDependencies`）の脆弱性のうち、影響が小さい種類のものは、GitHub の既定のルールがアラートを自動で閉じます
 - 自動でマージした分は、`main` への push では公開されず、次の毎日の実行で公開されます。急ぐときは、Actions の画面で pages のワークフローを手動で実行してください
 - GitHub Actions の更新は、公開に使うものが CI では動かないので、マージした後に pages のワークフローが成功したかを確かめてください
 - budoux が依存する linkedom は、このサイトでは使わず、脆弱性のあるパッケージを含むので、入れないようにしています（`pnpm-workspace.yaml` の `overrides`）
