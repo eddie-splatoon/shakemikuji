@@ -20,6 +20,7 @@ jobs:
 
       # npm の PR は脆弱性の修正だけ（dependabot.yml）。CI が通ったらマージされるように予約する。
       # major と、CI では動きを確かめきれない Actions の更新は、人が見てマージする
+      # main の ruleset で ci を必須にしているのが前提。外すと、CI を待たずにマージされる
       - name: Enable auto-merge
         if: >-
           steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' &&
