@@ -19,7 +19,9 @@
                       "**/application/**",
                       "**/infrastructure/**",
                       "**/presentation/**",
+                      "**/composition",
                       "**/composition.ts",
+                      "**/main",
                       "**/main.ts"
                     ],
                     "message": "domain は、ほかの層に依存しない"
@@ -44,7 +46,9 @@
                     "group": [
                       "**/infrastructure/**",
                       "**/presentation/**",
+                      "**/composition",
                       "**/composition.ts",
+                      "**/main",
                       "**/main.ts"
                     ],
                     "message": "application が依存してよいのは domain だけ。外側の機能は ports.ts を通して使う"
@@ -66,7 +70,13 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/presentation/**", "**/composition.ts", "**/main.ts"],
+                    "group": [
+                      "**/presentation/**",
+                      "**/composition",
+                      "**/composition.ts",
+                      "**/main",
+                      "**/main.ts"
+                    ],
                     "message": "infrastructure は presentation に依存しない"
                   }
                 ]
@@ -86,7 +96,13 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/infrastructure/**", "**/composition.ts", "**/main.ts"],
+                    "group": [
+                      "**/infrastructure/**",
+                      "**/composition",
+                      "**/composition.ts",
+                      "**/main",
+                      "**/main.ts"
+                    ],
                     "message": "presentation は infrastructure に依存しない。composition.ts から渡す"
                   }
                 ]
