@@ -222,6 +222,8 @@ h1 {
 /* 紙のおみくじ */
 .slip {
   position: relative;
+  /* 運勢の文字は 2.2 倍から始まる（stamp）。はみ出した分で、スマホのページの幅が広がるのを防ぐ */
+  overflow: clip;
   display: flex;
   flex-direction: column;
   align-items: center;
