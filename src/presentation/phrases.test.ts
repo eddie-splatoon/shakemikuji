@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { FORTUNE_MESSAGES } from './fortune/messages.ts';
-import { BOSS_NAMES } from './fortune/names.ts';
+import { FORTUNE_MESSAGES } from '../domain/messages.ts';
+import { BOSS_NAMES } from '../domain/names.ts';
 import { splitPhrases } from './phrases.ts';
 
 const all = Object.values(FORTUNE_MESSAGES).flat();

@@ -1,6 +1,6 @@
 import '@fontsource/dela-gothic-one/400.css';
 import '@fontsource/zen-maru-gothic/700.css';
-import './style.css';
-import { startApp } from './app.ts';
+import './presentation/style.css';
+import { startShakemikuji } from './composition.ts';
 
-startApp(__SHIFTS__);
+startShakemikuji(__SHIFTS__);

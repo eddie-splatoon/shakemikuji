@@ -3,5 +3,114 @@
   "files": { "ignoreUnknown": true, "includes": ["**", "!pnpm-lock.yaml", "!**/*.svg"] },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
-  "linter": { "enabled": true, "rules": { "preset": "recommended" } }
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "overrides": [
+    {
+      "includes": ["src/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/application/**",
+                      "**/infrastructure/**",
+                      "**/presentation/**",
+                      "**/composition",
+                      "**/composition.ts",
+                      "**/main",
+                      "**/main.ts"
+                    ],
+                    "message": "domain は、ほかの層に依存しない"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/application/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/infrastructure/**",
+                      "**/presentation/**",
+                      "**/composition",
+                      "**/composition.ts",
+                      "**/main",
+                      "**/main.ts"
+                    ],
+                    "message": "application が依存してよいのは domain だけ。外側の機能は ports.ts を通して使う"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/infrastructure/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/presentation/**",
+                      "**/composition",
+                      "**/composition.ts",
+                      "**/main",
+                      "**/main.ts"
+                    ],
+                    "message": "infrastructure は presentation に依存しない"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/presentation/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/infrastructure/**",
+                      "**/composition",
+                      "**/composition.ts",
+                      "**/main",
+                      "**/main.ts"
+                    ],
+                    "message": "presentation は infrastructure に依存しない。composition.ts から渡す"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

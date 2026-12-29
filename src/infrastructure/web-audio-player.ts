@@ -1,5 +1,8 @@
 // 効果音。音声ファイルは使わず、Web Audio API で合成する（配信版と同じ音）
-import { type FortuneId, SHAKE_MS } from './fortune/fortune.ts';
+import type { SoundPlayer } from '../application/ports.ts';
+import type { FortuneId } from '../domain/fortune.ts';
+
+const SOUND_VOLUME = 0.5;
 
 interface Note {
   /** 音の高さ（Hz） */
@@ -115,22 +118,18 @@ const RATTLE_INTERVAL = 0.2;
 // 振り終わって棒が飛び出してから、結果を見せるまで（秒。style.css の棒の動きと同じ）
 const STICK_LEAD = 0.4;
 
-/** 1 回分の効果音（箱を振る音 → 札が出る音 → 運勢ごとの音）を予約する。startTime は AudioContext の時計（秒） */
-export function playFortuneSound(
-  ctx: AudioContext,
-  fortune: FortuneId,
-  volume: number,
-  startTime: number,
-): void {
+/** 1 回分の効果音（箱を振る音 → 札が出る音 → 運勢ごとの音）を、いまから鳴るように予約する */
+function scheduleFortuneSound(ctx: AudioContext, fortune: FortuneId, revealAfterMs: number): void {
+  const startTime = ctx.currentTime;
   const master = ctx.createGain();
-  master.gain.value = volume;
+  master.gain.value = SOUND_VOLUME;
   master.connect(ctx.destination);
 
   const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.1), ctx.sampleRate);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
 
-  const reveal = startTime + SHAKE_MS / 1000;
+  const reveal = startTime + revealAfterMs / 1000;
   for (let i = 0; startTime + 0.2 + i * RATTLE_INTERVAL < reveal - STICK_LEAD - 0.01; i++) {
     const at = startTime + 0.2 + i * RATTLE_INTERVAL;
     playRattle(ctx, master, noise, at, i % 2 === 0 ? 0.9 : 0.6);
@@ -144,4 +143,27 @@ export function playFortuneSound(
     reveal,
   );
   for (const note of FORTUNE_NOTES[fortune]) playNote(ctx, master, note, reveal);
+}
+
+export function createWebAudioPlayer(): SoundPlayer {
+  let context: AudioContext | null = null;
+  return {
+    play: async (fortune, revealAfterMs) => {
+      if (!('AudioContext' in window)) return;
+      try {
+        // ブラウザは、押したときにしか音を始められない。引くたびに再開する（iOS は裏に回すと止まるため）
+        context ??= new AudioContext();
+        const current = context;
+        await current.resume();
+        // 再開を待つ間に止められていたら、鳴らさない
+        if (current === context) scheduleFortuneSound(current, fortune, revealAfterMs);
+      } catch (error) {
+        console.warn('Failed to play the sound:', error);
+      }
+    },
+    stop: () => {
+      void context?.close();
+      context = null;
+    },
+  };
 }

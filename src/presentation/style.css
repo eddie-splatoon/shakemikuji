@@ -6,7 +6,7 @@
   --card: #fff6e3;
   --label: #c73a1d;
   --text: #1b2145;
-  /* みくじ箱を振る時間（fortune.ts の SHAKE_MS） */
+  /* みくじ箱を振る時間（app.ts の SHAKE_MS） */
   --shake: 2600ms;
   --display: "Dela Gothic One", sans-serif;
 }
@@ -184,7 +184,7 @@ h1 {
   scale: 0.7;
 }
 
-/* 1 往復 0.4 秒で振り（sound.ts のリズムと同じ）、最後の 0.4 秒は止めて棒を出す */
+/* 1 往復 0.4 秒で振り（web-audio-player.ts のリズムと同じ）、最後の 0.4 秒は止めて棒を出す */
 @keyframes shake {
   0%,
   7.7%,
@@ -267,7 +267,7 @@ h1 {
   place-items: center;
   font-size: 19px;
   line-height: 1.6;
-  /* 文節の切れ目（app.ts が入れる wbr）だけで折り返す */
+  /* 文節の切れ目（slip.ts が入れる wbr）だけで折り返す */
   text-wrap: balance;
   word-break: keep-all;
   overflow-wrap: anywhere;

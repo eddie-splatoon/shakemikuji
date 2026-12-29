@@ -1,6 +1,6 @@
 // 入口（'budoux'）から読み込むと、使わない言語のデータまで入って 400KB ほど増えるので、必要なものだけを直接読み込む
-import { model } from '../node_modules/budoux/module/data/models/ja.js';
-import { Parser } from '../node_modules/budoux/module/parser.js';
+import { model } from '../../node_modules/budoux/module/data/models/ja.js';
+import { Parser } from '../../node_modules/budoux/module/parser.js';
 
 const parser = new Parser(model);
 

@@ -1,4 +1,4 @@
-import type { Fortune } from './fortune/fortune.ts';
+import type { Fortune } from '../domain/fortune.ts';
 
 export const SITE_URL = 'https://eddie-splatoon.github.io/shakemikuji/';
 
@@ -12,7 +12,7 @@ const withParams = (base: string, params: Record<string, string>): string =>
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
     .join('&')}`;
 
-/** 文字とリンクを入れた投稿画面を開く URL。TikTok には同じ仕組みが無いので、結果の画像を渡す（app.ts） */
+/** 文字とリンクを入れた投稿画面を開く URL。TikTok には同じ仕組みが無いので、結果の画像を渡す（share-panel.ts） */
 export function shareUrls(fortune: Fortune): Record<'x' | 'bluesky' | 'line', string> {
   const text = shareText(fortune);
   return {
