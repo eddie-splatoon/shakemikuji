@@ -10,28 +10,29 @@ overrides:
 importers:
 
   .:
-    devDependencies:
-      '@biomejs/biome':
-        specifier: ^2.6.12
-        version: 2.6.12
+    dependencies:
       '@fontsource/dela-gothic-one':
         specifier: ^6.0.1
         version: 6.0.1
       '@fontsource/zen-maru-gothic':
         specifier: ^6.0.1
         version: 6.0.1
-      '@types/node':
-        specifier: ^26.6.12
-        version: 26.6.12
       budoux:
         specifier: ^0.11.0
         version: 0.11.0
-      jsdom:
-        specifier: ^31.3.0
-        version: 31.3.0
       simple-icons:
         specifier: ^16.42.0
         version: 16.42.0
+    devDependencies:
+      '@biomejs/biome':
+        specifier: ^2.6.12
+        version: 2.6.12
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      jsdom:
+        specifier: ^31.3.0
+        version: 31.3.0
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
