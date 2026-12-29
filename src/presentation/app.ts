@@ -32,6 +32,7 @@ export function startApp({ drawFortune, sound, shareSheet }: AppDependencies) {
   const result = byId('result');
   const submit = byId<HTMLButtonElement>('submit');
   const share = setUpSharePanel(shareSheet);
+  const support = byId('support');
   setUpSoundButton(sound);
 
   const reveal = (fortune: Fortune, name: string) => {
@@ -41,6 +42,7 @@ export function startApp({ drawFortune, sound, shareSheet }: AppDependencies) {
     submit.textContent = 'もう一度引く';
     submit.setAttribute('aria-disabled', 'false');
     share.show(fortune);
+    support.hidden = false;
     if (fortune.id === 'daikichi') rainIkura();
   };
 
@@ -55,6 +57,7 @@ export function startApp({ drawFortune, sound, shareSheet }: AppDependencies) {
     stage.dataset.state = 'shaking';
     result.replaceChildren();
     share.hide();
+    support.hidden = true;
     submit.textContent = '引いています…';
     submit.setAttribute('aria-disabled', 'true');
     sound.play(fortune.id, SHAKE_MS);

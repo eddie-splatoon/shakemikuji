@@ -374,7 +374,8 @@ h1 {
   margin-top: 24px;
 }
 
-.share h2 {
+.share h2,
+.support h2 {
   margin: 0 0 8px;
   font-size: 15px;
 }
@@ -414,9 +415,36 @@ h1 {
   fill: currentColor;
 }
 
+/* 投げ銭の案内。「もう一度引く」より目立たないように、塗りつぶさない */
+.support {
+  margin-top: 28px;
+}
+
+.support a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid var(--fg);
+  border-radius: 12px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.support svg {
+  width: 20px;
+}
+
+.support-note {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
 @media (hover: hover) {
   .share a:hover,
-  .share button:hover {
+  .share button:hover,
+  .support a:hover {
     background: var(--fg);
     color: var(--bg);
   }
@@ -434,7 +462,8 @@ footer {
 }
 
 /* 句読点のところで折り返す */
-footer span {
+footer span,
+.support-note span {
   display: inline-block;
 }
 
