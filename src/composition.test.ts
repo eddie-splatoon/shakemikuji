@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { startApp } from './app.ts';
-import { SHAKE_MS } from './domain/fortune.ts';
+import { startShakemikuji } from './composition.ts';
+import { SHAKE_MS } from './presentation/app.ts';
 
-vi.mock('./result-image.ts', () => ({
+vi.mock('./presentation/result-image.ts', () => ({
   renderResultImage: vi.fn(async () => new Blob(['png'], { type: 'image/png' })),
 }));
 
@@ -38,7 +38,7 @@ afterEach(() => {
 const draw = () => $('#submit').click();
 
 it('箱を振り終わってから、名前と結果を出す', () => {
-  startApp([], () => 0);
+  startShakemikuji([], () => 0);
   $<HTMLInputElement>('#name').value = ' <b>エディ</b> ';
   draw();
   vi.advanceTimersByTime(SHAKE_MS - 1);
@@ -54,7 +54,7 @@ it('箱を振り終わってから、名前と結果を出す', () => {
 });
 
 it('名前が無くても引ける。共有する文には名前を入れない', () => {
-  startApp([], () => 0);
+  startShakemikuji([], () => 0);
   draw();
   vi.advanceTimersByTime(SHAKE_MS);
   expect($('.slip-name').textContent).toBe('今日の運勢は');
@@ -74,7 +74,7 @@ it('名前が無くても引ける。共有する文には名前を入れない'
 });
 
 it('振っている間に押しても、引き直さない。結果が出たら何度でも引ける', () => {
-  startApp([], () => 0);
+  startShakemikuji([], () => 0);
   draw();
   vi.advanceTimersByTime(SHAKE_MS / 2);
   draw();
@@ -89,13 +89,13 @@ it('振っている間に押しても、引き直さない。結果が出たら�
 });
 
 it('箱を押しても引ける', () => {
-  startApp([]);
+  startShakemikuji([]);
   $('.box').click();
   expect($('#stage').dataset.state).toBe('shaking');
 });
 
 it('音の設定を覚える', () => {
-  startApp([]);
+  startShakemikuji([]);
   $('#sound').click();
   expect($('#sound').getAttribute('aria-pressed')).toBe('false');
   expect(localStorage.getItem('shakemikuji-sound')).toBe('off');
@@ -103,7 +103,7 @@ it('音の設定を覚える', () => {
 
 it('TikTok は、スマホでは共有メニューに画像を渡す', async () => {
   touch = true;
-  startApp([], () => 0);
+  startShakemikuji([], () => 0);
   draw();
   vi.advanceTimersByTime(SHAKE_MS);
   $('[data-share="tiktok"]').click();
@@ -118,7 +118,7 @@ it.each([
 ])('TikTok は、%s画像を保存する画面を出す', async (_, isTouch, error) => {
   touch = isTouch;
   if (error) share.mockRejectedValue(error);
-  startApp([], () => 0);
+  startShakemikuji([], () => 0);
   draw();
   vi.advanceTimersByTime(SHAKE_MS);
   $('[data-share="tiktok"]').click();
@@ -129,7 +129,7 @@ it.each([
 it('共有メニューを閉じただけなら、何も出さない', async () => {
   touch = true;
   share.mockRejectedValue(new DOMException('', 'AbortError'));
-  startApp([], () => 0);
+  startShakemikuji([], () => 0);
   draw();
   vi.advanceTimersByTime(SHAKE_MS);
   $('[data-share="tiktok"]').click();

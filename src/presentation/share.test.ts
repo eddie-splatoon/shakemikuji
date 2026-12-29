@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { Fortune } from './domain/fortune.ts';
+import type { Fortune } from '../domain/fortune.ts';
 import { SITE_URL, shareText, shareUrls } from './share.ts';
 
 const fortune: Fortune = {

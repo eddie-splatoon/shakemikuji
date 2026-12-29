@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { FORTUNE_MESSAGES } from './domain/messages.ts';
+import { FORTUNE_MESSAGES } from '../domain/messages.ts';
 import { wrapText } from './result-image.ts';
 
 const measure = (text: string) => text.length;

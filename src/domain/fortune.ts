@@ -28,8 +28,6 @@ export interface Fortune {
   message: string;
 }
 
-/** みくじ箱を振る時間。この後に結果を見せる（効果音・style.css の --shake と同じ） */
-export const SHAKE_MS = 2600;
 /** 文章の長さ（{boss} / {weapon} を置き換えた後） */
 export const MESSAGE_MAX_LENGTH = 50;
 

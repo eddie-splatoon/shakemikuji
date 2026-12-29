@@ -1,4 +1,4 @@
-import type { FortuneId } from './domain/fortune.ts';
+import type { FortuneId } from '../domain/fortune.ts';
 
 /** 色。ページ（CSS の変数）と、結果の画像（Canvas）で同じものを使う */
 export interface Theme {
