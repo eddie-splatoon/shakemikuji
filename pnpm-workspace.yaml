@@ -1,0 +1,4 @@
+overrides:
+  # budoux の HTML 処理だけが使う。このサイトは文節の分割（parser.js）しか使わないので外す
+  # （脆弱性のある domutils 3 系が入るのを防ぐ）。budoux の HTML 処理を使うときは、この行を消す
+  "budoux>linkedom": "-"

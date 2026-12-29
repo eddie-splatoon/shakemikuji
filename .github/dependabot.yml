@@ -1,0 +1,25 @@
+version: 2
+updates:
+  # 0 にすると定期更新の PR は出ず、脆弱性を直す PR だけになる
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # SHA で固定した Actions には脆弱性アラートが出ないので、定期的に更新する
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Tokyo
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
