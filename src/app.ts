@@ -1,14 +1,17 @@
 import { siBluesky, siLine, siTiktok, siX } from 'simple-icons';
-import { createDrawer, type Fortune, SHAKE_MS } from './domain/fortune.ts';
-import { luckyWeapons, type Shift } from './domain/shift.ts';
+import { createDrawFortune } from './application/draw-fortune.ts';
+import type { ShareSheet } from './application/ports.ts';
+import { createSoundControl, type SoundControl } from './application/sound-control.ts';
+import { type Fortune, SHAKE_MS } from './domain/fortune.ts';
+import type { Shift } from './domain/shift.ts';
+import { localStorageSoundPreference } from './infrastructure/local-storage-sound-preference.ts';
+import { createWebAudioPlayer } from './infrastructure/web-audio-player.ts';
+import { webShareSheet } from './infrastructure/web-share-sheet.ts';
 import { splitPhrases } from './phrases.ts';
 import { renderResultImage } from './result-image.ts';
 import { shareUrls } from './share.ts';
-import { playFortuneSound } from './sound.ts';
 import { IDLE_THEME, THEMES, type Theme } from './themes.ts';
 
-const SOUND_VOLUME = 0.5;
-const SOUND_KEY = 'shakemikuji-sound';
 const IKURA_COUNT = 36;
 
 const DOWNLOAD_ICON = 'M11 3h2v9.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4 3.6 3.6zM4 18h16v2.4H4z';
@@ -70,56 +73,17 @@ function rainIkura() {
   }
 }
 
-// プライベートブラウズなどで localStorage が使えなくても、音の設定を覚えないだけで動くようにする
-function loadSoundEnabled(): boolean {
-  try {
-    return localStorage.getItem(SOUND_KEY) !== 'off';
-  } catch {
-    return true;
-  }
-}
-
-function saveSoundEnabled(enabled: boolean) {
-  try {
-    localStorage.setItem(SOUND_KEY, enabled ? 'on' : 'off');
-  } catch {
-    // 覚えられないだけ
-  }
-}
-
-function setUpSound() {
+function setUpSoundButton(sound: SoundControl) {
   const button = byId<HTMLButtonElement>('sound');
-  let enabled = loadSoundEnabled();
-  let context: AudioContext | null = null;
-  const render = () => button.setAttribute('aria-pressed', String(enabled));
+  const render = () => button.setAttribute('aria-pressed', String(sound.isEnabled()));
   render();
   button.addEventListener('click', () => {
-    enabled = !enabled;
-    saveSoundEnabled(enabled);
+    sound.toggle();
     render();
-    if (!enabled) {
-      // 予約済みの音ごと止める
-      void context?.close();
-      context = null;
-    }
   });
-  return async (fortune: Fortune) => {
-    if (!enabled || !('AudioContext' in window)) return;
-    try {
-      // ブラウザは、押したときにしか音を始められない。引くたびに再開する（iOS は裏に回すと止まるため）
-      context ??= new AudioContext();
-      const current = context;
-      await current.resume();
-      if (current === context) {
-        playFortuneSound(current, fortune.id, SOUND_VOLUME, current.currentTime);
-      }
-    } catch (error) {
-      console.warn('Failed to play the sound:', error);
-    }
-  };
 }
 
-function setUpShare() {
+function setUpShare(shareSheet: ShareSheet) {
   const section = byId('share');
   const dialog = byId<HTMLDialogElement>('image-dialog');
   const hint = byId('image-hint');
@@ -176,17 +140,7 @@ function setUpShare() {
   // TikTok を選んでもらい、共有メニューが使えなければ、画像を保存して投稿してもらう
   target('tiktok').addEventListener('click', () =>
     withImage(async (file) => {
-      const data = { files: [file] };
-      const isTouch = window.matchMedia('(pointer: coarse)').matches;
-      if (isTouch && navigator.canShare?.(data)) {
-        try {
-          await navigator.share(data);
-          return;
-        } catch (error) {
-          // 共有メニューを閉じただけ
-          if (error instanceof DOMException && error.name === 'AbortError') return;
-        }
-      }
+      if (await shareSheet.share(file)) return;
       openImage(file, '画像を保存して、TikTokから投稿してください。');
     }),
   );
@@ -219,9 +173,10 @@ export function startApp(shifts: readonly Shift[], random: () => number = Math.r
   const stage = byId('stage');
   const result = byId('result');
   const submit = byId<HTMLButtonElement>('submit');
-  const draw = createDrawer(random);
-  const playSound = setUpSound();
-  const share = setUpShare();
+  const drawFortune = createDrawFortune(shifts, () => Date.now(), random);
+  const sound = createSoundControl(localStorageSoundPreference, createWebAudioPlayer());
+  setUpSoundButton(sound);
+  const share = setUpShare(webShareSheet);
 
   const reveal = (fortune: Fortune, name: string) => {
     applyTheme(THEMES[fortune.id]);
@@ -236,7 +191,7 @@ export function startApp(shifts: readonly Shift[], random: () => number = Math.r
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (stage.dataset.state === 'shaking') return;
-    const fortune = draw(luckyWeapons(shifts, Date.now()));
+    const fortune = drawFortune();
     const name = nameInput.value.trim();
     // スマホのキーボードを閉じて、箱を見せる
     nameInput.blur();
@@ -246,7 +201,7 @@ export function startApp(shifts: readonly Shift[], random: () => number = Math.r
     share.hide();
     submit.textContent = '引いています…';
     submit.setAttribute('aria-disabled', 'true');
-    void playSound(fortune);
+    sound.play(fortune.id, SHAKE_MS);
     setTimeout(() => reveal(fortune, name), SHAKE_MS);
   });
 
